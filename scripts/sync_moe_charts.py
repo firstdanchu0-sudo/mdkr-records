@@ -4,7 +4,10 @@ Reads the CURRENT data/songs.json from the checkout, never deletes existing char
 No Supabase writes, no point formula changes, no forced level changes for existing IDs.
 """
 import argparse
-import concurrent.futures
+import os
+import subprocess
+import tempfile
+import shutil
 import html
 import json
 import re
@@ -19,7 +22,9 @@ from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
 DEST = ROOT / 'data' / 'songs.json'
-MOE = 'https://raw.githubusercontent.com/simon300000/musedash.moe/master/api/albums/'
+MOE_REPO = 'https://github.com/simon300000/musedash.moe.git'
+MOE_BRANCH = 'master'
+ALBUM_DIR = None
 WIKI = 'https://wikiwiki.jp/musedash/%E6%A5%BD%E6%9B%B2%E4%B8%80%E8%A6%A7(%E4%B8%80%E6%8B%AC%E7%89%88)'
 COVER = 'https://raw.githubusercontent.com/simon300000/musedash.moe/master/src/covers/'
 SOURCE = 'https://github.com/simon300000/musedash.moe/tree/master/api/albums'
@@ -47,8 +52,35 @@ def tolerant_json(raw):
     return json.loads(raw)
 
 
+def checkout_snapshot(target):
+    """Download one consistent Git snapshot, not 320 raw HTTP requests."""
+    env = dict(os.environ, GIT_TERMINAL_PROMPT='0')
+    for attempt in range(3):
+        try:
+            if target.exists():
+                shutil.rmtree(target)
+            subprocess.run(['git', 'clone', '--depth=1', '--single-branch',
+                            '--branch', MOE_BRANCH, '--filter=blob:none', '--sparse',
+                            MOE_REPO, str(target)], check=True, timeout=180, env=env)
+            subprocess.run(['git', '-C', str(target), 'sparse-checkout', 'set', 'api/albums'],
+                           check=True, timeout=180, env=env)
+            albums = target / 'api' / 'albums'
+            if not (albums / 'albums.json').is_file():
+                raise ValueError('Git snapshot lacks api/albums/albums.json')
+            return albums
+        except (subprocess.SubprocessError, OSError, ValueError) as exc:
+            print(f'WARNING: upstream checkout attempt {attempt+1}/3 failed: {exc}', flush=True)
+            if attempt == 2:
+                raise
+            time.sleep(8 * (attempt + 1))
+
+
 def remote_json(name):
-    return tolerant_json(get(MOE + name))
+    if ALBUM_DIR is None:
+        raise RuntimeError('Upstream album snapshot not initialized')
+    if not re.fullmatch(r'(?:albums|ALBUM\d+)(?:_[A-Za-z]+)?\.json', name):
+        raise ValueError('Unexpected upstream file name: ' + name)
+    return tolerant_json((ALBUM_DIR / name).read_text(encoding='utf-8-sig'))
 
 
 def album_data(info):
@@ -65,7 +97,7 @@ def album_data(info):
             if isinstance(rows, list) and len(rows) == len(base) and all(isinstance(r, dict) for r in rows):
                 return rows
             print(f'WARNING: {key} {locale}: localization length/format mismatch; using base song metadata', flush=True)
-        except (URLError, TimeoutError, ValueError) as exc:
+        except (URLError, TimeoutError, OSError, ValueError) as exc:
             print(f'WARNING: {key} {locale}: {exc}; using base song metadata', flush=True)
         # An empty dict selects the original name/author via build_row().
         return [{} for _ in base]
@@ -237,37 +269,53 @@ def merge(existing, upstream, notes_index):
     return list(old.values()), added, changed_names, level_conflicts, precision_count
 
 
-def main():
-    p = argparse.ArgumentParser()
-    p.add_argument('--dry-run', action='store_true')
-    p.add_argument('--skip-note-counts', action='store_true')
-    args = p.parse_args()
-    existing = json.loads(DEST.read_text(encoding='utf-8'))
-    if not isinstance(existing, list):
-        raise ValueError('Invalid MDKR data/songs.json: expected array')
+def load_catalog(existing):
     src = remote_json('albums.json')
-    names_ko = remote_json('albums_Korean.json')
-    if len(src) != len(names_ko):
-        raise ValueError('Main album list/Korean list size mismatch')
+    if not isinstance(src, list) or not all(isinstance(x, dict) for x in src):
+        raise ValueError('Invalid upstream album catalog')
+    try:
+        names_ko = remote_json('albums_Korean.json')
+        if not isinstance(names_ko, list) or len(src) != len(names_ko) or not all(isinstance(x, dict) for x in names_ko):
+            raise ValueError('Main album list/Korean list size mismatch')
+    except (OSError, ValueError) as exc:
+        print(f'WARNING: {exc}; using original album names', flush=True)
+        names_ko = [{} for _ in src]
     albums = [{**a, 'album_ko': names_ko[i].get('title') or a['title']}
               for i, a in enumerate(src) if a.get('jsonName')]
     if len(albums) < 100:
         raise ValueError(f'Source only has {len(albums)} packs; refusing partial update')
     print(f'Upstream MuseDash.moe album list: {len(albums)} packs; current MDKR: {len(existing)} charts')
     all_rows = {}
-    with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
-        futures = {pool.submit(album_data, a): a for a in albums}
-        for future in concurrent.futures.as_completed(futures):
-            album = futures[future]
-            album_id, source, english, korean = future.result()  # Abort on invalid or unavailable authoritative base data.
-            if album_id != album['jsonName']:
-                raise ValueError('Album ID mismatch')
-            for i, raw in enumerate(source):
-                for entry in build_row(album, raw, english[i], korean[i]):
-                    key = entry['chart_id']
-                    if key in all_rows:
-                        raise ValueError(f'Upstream duplicate chart ID: {key}')
-                    all_rows[key] = entry
+    for album in albums:
+        album_id, source, english, korean = album_data(album)
+        if album_id != album['jsonName']:
+            raise ValueError('Album ID mismatch')
+        for i, raw in enumerate(source):
+            for entry in build_row(album, raw, english[i], korean[i]):
+                key = entry['chart_id']
+                if key in all_rows:
+                    raise ValueError(f'Upstream duplicate chart ID: {key}')
+                all_rows[key] = entry
+    return all_rows
+
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument('--dry-run', action='store_true')
+    p.add_argument('--skip-note-counts', action='store_true')
+    p.add_argument('--source-dir', help='Optional local api/albums directory for offline testing')
+    args = p.parse_args()
+    existing = json.loads(DEST.read_text(encoding='utf-8'))
+    if not isinstance(existing, list):
+        raise ValueError('Invalid MDKR data/songs.json: expected array')
+    global ALBUM_DIR
+    with tempfile.TemporaryDirectory(prefix='mdkr-moe-') as tmp:
+        ALBUM_DIR = Path(args.source_dir).resolve() if args.source_dir else checkout_snapshot(Path(tmp) / 'moe')
+        print('Using local album snapshot:', ALBUM_DIR, flush=True)
+        try:
+            all_rows = load_catalog(existing)
+        finally:
+            ALBUM_DIR = None
     print('Valid upstream Lv.7+ numeric charts:', len(all_rows))
     note_index = {}
     if not args.skip_note_counts:
