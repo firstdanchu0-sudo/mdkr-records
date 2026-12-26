@@ -53,11 +53,25 @@ def remote_json(name):
 
 def album_data(info):
     key = info['jsonName']
+    # The base chart list is authoritative. Never manufacture chart IDs
+    # from translation-only entries or zip unequal lists by position.
     base = remote_json(key + '.json')
-    en = remote_json(key + '_English.json')
-    ko = remote_json(key + '_Korean.json')
-    if not isinstance(base, list) or not len(base) == len(en) == len(ko):
-        raise ValueError(f'Album localization alignment error: {key}')
+    if not isinstance(base, list) or not base or not all(isinstance(r, dict) for r in base):
+        raise ValueError(f'Invalid base album data: {key}')
+
+    def localized(locale):
+        try:
+            rows = remote_json(key + '_' + locale + '.json')
+            if isinstance(rows, list) and len(rows) == len(base) and all(isinstance(r, dict) for r in rows):
+                return rows
+            print(f'WARNING: {key} {locale}: localization length/format mismatch; using base song metadata', flush=True)
+        except (URLError, TimeoutError, ValueError) as exc:
+            print(f'WARNING: {key} {locale}: {exc}; using base song metadata', flush=True)
+        # An empty dict selects the original name/author via build_row().
+        return [{} for _ in base]
+
+    en = localized('English')
+    ko = localized('Korean')
     return key, base, en, ko
 
 
@@ -180,6 +194,7 @@ def build_row(album, source, english, korean):
             'data_source': SOURCE,
             'cover_path': f'{COVER}{key}.webp' if key else '',
             'source_title': str(source.get('name') or ''),
+            '_localized_ko': bool(korean.get('name')),
         }
         results.append(row)
     return results
@@ -195,7 +210,7 @@ def merge(existing, upstream, notes_index):
     precision_count = 0
     for chart_id, source in sorted(upstream.items()):
         if chart_id not in old:
-            row = {k: v for k, v in source.items() if k != 'source_title'}
+            row = {k: v for k, v in source.items() if k not in ('source_title', '_localized_ko')}
             old[chart_id] = row
             added.append(row)
         else:
@@ -208,7 +223,7 @@ def merge(existing, upstream, notes_index):
                 row['album_title'] = source['album_title']
                 changed_names += 1
             if not row.get('title_ko') or row.get('title_ko') == row.get('title'):
-                if source.get('title_ko'):
+                if source.get('title_ko') and source.get('_localized_ko', True):
                     row['title_ko'] = source['title_ko']
             if not row.get('cover_path'):
                 row['cover_path'] = source['cover_path']
@@ -244,7 +259,7 @@ def main():
         futures = {pool.submit(album_data, a): a for a in albums}
         for future in concurrent.futures.as_completed(futures):
             album = futures[future]
-            album_id, source, english, korean = future.result()  # Abort entire sync if even one pack fails.
+            album_id, source, english, korean = future.result()  # Abort on invalid or unavailable authoritative base data.
             if album_id != album['jsonName']:
                 raise ValueError('Album ID mismatch')
             for i, raw in enumerate(source):
