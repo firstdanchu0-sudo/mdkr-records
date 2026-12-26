@@ -1,0 +1,53 @@
+/* MDKR Winter 2026 — visual-only, opt-out seasonal layer. */
+#mdkr-winter-toggle{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;min-height:34px;padding:7px 9px;border:1px solid var(--border,#303746);border-radius:9px;background:#171f30;color:#b0bbce;font-size:12px;font-weight:750;line-height:1.2;cursor:pointer}
+#mdkr-winter-toggle svg{width:15px;height:15px;flex:none}
+#mdkr-winter-toggle[aria-pressed="true"]{color:#d8f4ff;background:#20344b;border-color:#52768e}
+#mdkr-winter-toggle:hover{border-color:#a6d8ed}
+#mdkr-winter-toggle:focus-visible{outline:2px solid #b4e8ff;outline-offset:2px}
+#mdkr-winter-snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none!important;z-index:4;display:block;contain:strict}
+#mdkr-winter-snow[hidden]{display:none!important}
+html.mdkr-winter-on body{
+ background-color:#0c1326;
+ background-image:radial-gradient(ellipse at 2% 6%,#29435d55,transparent 44%),radial-gradient(ellipse at 98% 30%,#35476438,transparent 47%),linear-gradient(180deg,#101d32 0%,#0c1326 70%);
+ background-attachment:fixed;
+}
+html.mdkr-winter-on body>header{border-bottom-color:#557087;background:#101b2deb;box-shadow:0 2px 14px #a4e3ff10}
+html.mdkr-winter-on .logo{color:#f5f8ff}
+html.mdkr-winter-on .hero{
+ position:relative;
+ border-color:#89adcb;
+ background-image:linear-gradient(90deg,rgba(9,18,34,.92) 0%,rgba(12,21,38,.79) 25%,rgba(14,23,41,.28) 48%,rgba(14,23,41,.05) 76%,rgba(13,23,41,.14) 100%),url('mdkr_winter_banner.webp');
+ background-position:center,center 49%;background-size:cover,cover;background-repeat:no-repeat;
+ box-shadow:0 9px 32px #02081855,0 0 20px #9fd9ff13;
+}
+html.mdkr-winter-on .hero-copy{position:relative;z-index:1;background:transparent;backdrop-filter:none;text-shadow:0 2px 9px #06111ee0;max-width:460px}
+html.mdkr-winter-on .hero .overline{color:#f2d9ae}
+html.mdkr-winter-on .hero .intro,html.mdkr-winter-on .hero .numbers small{color:#e1e9f2}
+html.mdkr-winter-on .hero::before{
+ content:"";pointer-events:none;position:absolute;top:0;left:0;right:0;height:20px;z-index:2;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 20' preserveAspectRatio='none'%3E%3Cpath fill='%23bcd8eb' opacity='.74' d='M0 0H320V5Q301 9 282 6T247 8Q230 15 211 9T173 9Q150 15 131 10T95 8Q76 14 59 10T24 8Q10 12 0 7Z'/%3E%3Cpath fill='%23f0f7ff' d='M0 0H320V3Q301 7 282 4T247 6Q230 12 211 6T173 6Q150 12 131 7T95 5Q76 11 59 7T24 5Q10 9 0 4Z'/%3E%3C/svg%3E");
+ background-size:320px 20px;background-repeat:repeat-x;filter:drop-shadow(0 2px 2px #10203030);
+}
+/* Fine frost on the menu and just two major surfaces, never on individual record rows. */
+html.mdkr-winter-on .tabs{border-bottom-color:#59738b;box-shadow:0 1px 0 #c1e8ff24}
+html.mdkr-winter-on .tabs a.active{background:#26364c;color:#f5dfb6}
+html.mdkr-winter-on #mdkr-pack-explorer,html.mdkr-winter-on #view .mdkr-activity{
+ border-color:#49647d;box-shadow:inset 0 2px 0 #c2e8ff27;
+}
+html.mdkr-winter-on #mdkr-pack-explorer{--mdkr-px-panel:#172337;--mdkr-px-edge:#49647d}
+html.mdkr-winter-on #view .song{border-color:#35475d}
+html.mdkr-winter-on #view .song:hover{border-color:#a9d5eb}
+html.mdkr-winter-on #view .mdkr-tier-panel{box-shadow:inset 0 1px 0 #e2efff20}
+@media(max-width:720px){
+ #mdkr-winter-toggle{padding:7px 8px;min-height:32px;font-size:11px}
+ #mdkr-winter-toggle .mdkr-winter-label{display:none}
+ html.mdkr-winter-on .hero{background-position:center,58% 48%;background-image:linear-gradient(90deg,rgba(9,18,34,.89),rgba(12,21,38,.58) 52%,rgba(14,23,41,.24)),url('mdkr_winter_banner.webp')}
+ html.mdkr-winter-on .hero::before{height:15px;background-size:240px 15px}
+}
+@media(prefers-reduced-motion:reduce){#mdkr-winter-snow{display:none!important}}
+/* A small settled snowdrift also remains visible when the banner is folded. */
+html.mdkr-winter-on #mdkr-pack-explorer{position:relative}
+html.mdkr-winter-on #mdkr-pack-explorer::before{
+ content:"";pointer-events:none;position:absolute;top:-1px;left:12px;width:64px;height:7px;
+ background:radial-gradient(ellipse at 10% 0%,#e6f4ffe0 0 38%,transparent 43%),radial-gradient(ellipse at 38% 0%,#e6f4ffe0 0 44%,transparent 49%),radial-gradient(ellipse at 73% 0%,#d4ebf9cf 0 35%,transparent 40%);
+}
