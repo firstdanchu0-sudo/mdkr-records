@@ -15,7 +15,7 @@ const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 function initAudio(){
  const bar=$('.top');if(!bar||$('#mdkr-bgm-wrap'))return;
  const wrap=document.createElement('div');wrap.id='mdkr-bgm-wrap';wrap.innerHTML=`<button type="button" id="mdkr-bgm-toggle" class="mdkr-bgm-button" aria-pressed="false" title="배경음악 켜기">♫ BGM OFF</button><label class="mdkr-bgm-slider" title="배경음악 볼륨"><span>음량</span><input id="mdkr-bgm-volume" type="range" min="0" max="100" step="1" value="20" aria-label="BGM 볼륨"></label>`;
- const audio=document.createElement('audio');audio.id='mdkr-bgm-audio';audio.src='mdkr_ensolarado_loop.mp3';audio.preload='none';audio.loop=true;
+ const audio=document.createElement('audio');audio.id='mdkr-bgm-audio';audio.src='mdkr_christmas_bar_loop.mp3';audio.preload='none';audio.loop=true;
  const button=$('#mdkr-bgm-toggle',wrap),volume=$('#mdkr-bgm-volume',wrap);
  let savedVol=20;try{const raw=localStorage.getItem('mdkr-bgm-volume');const n=Number(raw);if(raw!==null&&Number.isFinite(n)&&n>=0&&n<=100)savedVol=n}catch{}
  volume.value=String(savedVol);audio.volume=savedVol/100;
@@ -25,7 +25,7 @@ function initAudio(){
   try{audio.preload='auto';await audio.play();try{localStorage.setItem('mdkr-bgm-enabled','1')}catch{}}catch(e){console.warn('[MDKR BGM] 재생 실패:',e);button.title='브라우저에서 재생을 허용해 주세요'}sync();
  };
  volume.oninput=()=>{audio.volume=Number(volume.value)/100;try{localStorage.setItem('mdkr-bgm-volume',volume.value)}catch{}};
- audio.addEventListener('pause',sync);audio.addEventListener('play',sync);audio.addEventListener('error',()=>{button.textContent='♫ 재생 오류';button.title='mdkr_ensolarado_loop.mp3 파일을 확인하세요'});
+ audio.addEventListener('pause',sync);audio.addEventListener('play',sync);audio.addEventListener('error',()=>{button.textContent='♫ 재생 오류';button.title='mdkr_christmas_bar_loop.mp3 파일을 확인하세요'});
  bar.insertBefore(wrap,$('#account-area')||null);bar.append(audio);sync();
  // Deliberately do not autoplay even if user enabled music in an earlier visit.
 }
