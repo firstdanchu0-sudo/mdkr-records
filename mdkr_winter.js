@@ -2,11 +2,11 @@
 (()=>{'use strict';
  if(document.getElementById('mdkr-winter-toggle'))return;
  const bar=document.querySelector('header .top');if(!bar)return;
- const html=document.documentElement, key='mdkr-winter-2026-enabled';
+ const key='mdkr-winter-2026-snow-enabled';
  let enabled=true;try{enabled=localStorage.getItem(key)!=='0'}catch{}
  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
  const button=document.createElement('button');button.type='button';button.id='mdkr-winter-toggle';
- button.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M3.34 7l17.32 10M3.34 17 20.66 7M9 4l3 3 3-3M9 20l3-3 3 3M3.5 10.5l4-1.1-1.1-4M17.6 18.6l-1.1-4 4-1.1M3.5 13.5l4 1.1-1.1 4M17.6 5.4l-1.1 4 4 1.1"/></svg><span class="mdkr-winter-label">겨울</span>';
+ button.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M3.34 7l17.32 10M3.34 17 20.66 7M9 4l3 3 3-3M9 20l3-3 3 3M3.5 10.5l4-1.1-1.1-4M17.6 18.6l-1.1-4 4-1.1M3.5 13.5l4 1.1-1.1 4M17.6 5.4l-1.1 4 4 1.1"/></svg><span class="mdkr-winter-label">눈 효과</span>';
  bar.insertBefore(button,bar.querySelector('#account-area')||null);
  const canvas=document.createElement('canvas');canvas.id='mdkr-winter-snow';canvas.setAttribute('aria-hidden','true');canvas.hidden=true;document.body.append(canvas);
  const ctx=canvas.getContext('2d');
@@ -34,7 +34,7 @@
   ctx.globalAlpha=1;
  }
  function start(){if(!enabled||reduced.matches||document.hidden||!ctx){stop();return;}if(frame)return;resize();canvas.hidden=false;frame=requestAnimationFrame(tick);}
- function apply(){html.classList.toggle('mdkr-winter-on',enabled);button.setAttribute('aria-pressed',String(enabled));button.setAttribute('aria-label',enabled?'겨울 테마 끄기':'겨울 테마 켜기');button.title=enabled?'겨울 테마 ON · 클릭하여 끄기':'겨울 테마 OFF · 클릭하여 켜기';if(enabled)start();else stop();}
+ function apply(){button.setAttribute('aria-pressed',String(enabled));button.setAttribute('aria-label',enabled?'눈 효과 끄기':'눈 효과 켜기');button.title=enabled?'눈 효과 ON · 클릭하여 끄기':'눈 효과 OFF · 클릭하여 켜기';if(enabled)start();else stop();}
  button.addEventListener('click',()=>{enabled=!enabled;try{localStorage.setItem(key,enabled?'1':'0')}catch{}apply();});
  window.addEventListener('resize',()=>{if(frame)resize()},{passive:true});
  window.addEventListener('scroll',measure,{passive:true});

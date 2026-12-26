@@ -1,27 +1,18 @@
-MDKR RECORDS · 2026 겨울 테마
+MDKR 겨울 고정 + LEGENDARY 전곡 AP 업데이트
 
-GitHub 저장소 최상단에 아래 4개 파일을 올리세요.
-https://github.com/firstdanchu0-sudo/mdkr-records
+[GitHub]
+index.html, mdkr_winter.js, mdkr_winter.css 3개를 저장소 최상단에 덮어쓰기.
+이미 업로드된 mdkr_winter_banner.webp는 유지.
+겨울 배너, 배경 및 쌓인 눈은 항상 표시되고 버튼은 눈송이 움직임만 끕니다.
+기존 배너 접기 기능은 유지. 이전 배너 이미지 파일은 저장소에서 삭제하지 않았으나 표시되지 않습니다.
+기존 이미지까지 삭제하고 싶다면 styles.css에서 assets/hero/latest_update_cover.png 참조를 mdkr_winter_banner.webp로 교체한 다음 기존 이미지 삭제 가능.
 
-  index.html                 기존 파일 교체 (기존 모든 스크립트 유지)
-  mdkr_winter.css            새 파일
-  mdkr_winter.js             새 파일
-  mdkr_winter_banner.webp    새 파일 (제공받은 이미지 원본 그대로)
-
-Commit 후 Pages 배포 완료를 확인하고 Ctrl+Shift+R을 누르세요.
-기본적으로 겨울 테마 ON. 상단 BGM 옆 눈송이 버튼을 클릭하면
-기존 테마/배너로 돌아가며 선택값은 브라우저에 저장됩니다.
-기존 배너 접기 설정은 유지합니다. 접혀 있다면 '배너 펼치기'를 누르세요.
-
-눈 효과: PC 최대 52개 / 모바일 23개, 초당 최대 약 30프레임,
-비활성 탭 및 시스템의 동작 줄이기 설정에서 애니메이션 정지.
-클릭/입력 가림 방지(pointer-events:none). 기존 #view, Supabase, 기록,
-곡 데이터, 랭킹, 포인트, BGM, 자동 수집 파일은 수정하지 않습니다.
-SQL, Actions 수동 실행은 필요 없습니다. Pages의 일반 배포만 필요합니다.
-
-시즌 종료 시: index.html의 mdkr_winter.css, mdkr_winter.js 링크 두 줄을
-제거하면 전체 사이트가 원래 테마로 돌아갑니다. 기존 배너 원본은 보존됩니다.
-
-검증: JS 문법 검사, Chromium 모의 화면(PC/모바일), 토글, 입력 유지,
-저장값 복원(모의 저장소), reduced-motion, 가로 넘침 검사 통과.
-실제 운영 사이트에서의 배포/통합 테스트는 미실시.
+[Supabase SQL Editor]
+mdkr_legendary_all_ap.sql 전체를 한 번 실행. 기존 mdkr_available_titles 함수의 LEGENDARY 분기에만 두 조건을 추가합니다.
+PEROPERO: 현재 사이트 Lv.12 15채보 전부 승인 AP.
+MUSE DASH: 현재 사이트 Lv.11 139채보 + Lv.12 15채보 전부 승인 AP.
+같은 곡의 MASTER/HIDDEN은 각각 별도 채보로 계산.
+과거 승인 기록도 적용. 제출/포인트/랭킹 테이블 수정 없음.
+기존 함수가 예상과 다른 경우 SQL 전체 롤백 및 오류 표시.
+새 악곡 출시 이후 Lv.11/12가 추가되면 mdkr_title_required_charts에 해당 ID와 레벨을 관리자 SQL로 추가해야 합니다. 자동 수집 Actions는 Supabase를 쓰지 않으므로 자동 반영되지 않습니다.
+운영 DB 실 실행 미검증.
