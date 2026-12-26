@@ -112,7 +112,9 @@ const namesText=`
 101|maimai DX 한정 음악 팩_Vol.02
 102|R의 예고장
 103|잠든 황금의 각인
-104|오타쿠의 쾌락 모음 Vol.21`;
+104|오타쿠의 쾌락 모음 Vol.21
+105|SO FUNKIN' MUSE
+106|크리스마스 밤의 별을 따는 자`;
 const nameMap=Object.fromEntries(namesText.trim().split('\n').map(line=>{const p=line.indexOf('|');return ['ALBUM'+line.slice(0,p),line.slice(p+1)]}));
 const groupDefs=[
  {id:'happy',icon:'🎧',title:'오타쿠의 쾌락 모음',sub:'Vol.1 ~ Vol.21 · SP',ids:ids('4 5 6 10 12 15 18 21 25 29 32 36 41 45 47 54 58 63 68 74 86 104')},
@@ -120,10 +122,10 @@ const groupDefs=[
  {id:'cute',icon:'🌸',title:'귀여움은 정의다',sub:'Vol.1 ~ Vol.7',ids:ids('2 14 16 19 24 31 38')},
  {id:'radio',icon:'📻',title:'뮤즈 라디오',sub:'FM · Cosmic Radio',ids:ids('26 40 53 64 65 77 84 89 95')},
  {id:'touhou',icon:'⛩️',title:'동방 뮤악단',sub:'Ⅰ ~ Ⅴ',ids:ids('43 56 70 81 99')},
- {id:'collab',icon:'🎮',title:'게임 콜라보',sub:'게임별로 보기',ids:ids('34 39 42 46 48 49 61 66 67 71 75 78 88 97 100 101')},
+ {id:'collab',icon:'🎮',title:'게임 콜라보',sub:'게임별로 보기',ids:ids('34 39 42 46 48 49 61 66 67 71 75 78 88 97 100 101 105')},
  {id:'basic',icon:'🎼',title:'기본 음악',sub:'기본 · 무료 팩',ids:ids('1 7 22')},
  {id:'plus',icon:'✨',title:'MD 보완 계획',sub:'추가 수록곡',ids:ids('44')},
- {id:'theme',icon:'🎨',title:'테마 팩',sub:'이벤트 · 테마 앨범',ids:ids('50 51 52 62 69 72 73 76 79 85 90 92 96 102 103')},
+ {id:'theme',icon:'🎨',title:'테마 팩',sub:'이벤트 · 테마 앨범',ids:ids('50 51 52 62 69 72 73 76 79 85 90 92 96 102 103 106')},
  {id:'other',icon:'💿',title:'스페셜 / 기타',sub:'기타 음악 팩',ids:[]}
 ];
 const collabs=[
@@ -140,6 +142,7 @@ const collabs=[
  {id:'rinlen',name:'린 & 렌',icon:'🎙️',ids:ids('71')},
  {id:'wuthering',name:'명조',icon:'🌊',ids:ids('97')},
  {id:'undertale',name:'UNDERTALE / DELTARUNE',icon:'❤️',ids:ids('100')},
+ {id:'fnf',name:"Friday Night Funkin' (FNF)",icon:'🎤',ids:ids('105')},
  {id:'rhythm',name:'리듬게임 합동',icon:'🎮',ids:ids('78 88')}
 ];
 const groupLookup=new Map(groupDefs.map(g=>[g.id,g]));

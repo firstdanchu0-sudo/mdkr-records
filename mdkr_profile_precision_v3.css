@@ -1,0 +1,31 @@
+/* MDKR v3: Full-width non-home pages, no leftover HOME sidebar grid. */
+#view.mdkr-v3-full{display:block!important;min-width:0!important;max-width:100%!important}
+#view.mdkr-v3-full>.mdkr-activity-content{min-width:0;width:100%;max-width:100%}
+#view.mdkr-v3-full .table-wrap{width:100%;max-width:100%;overflow-x:auto}
+#view.mdkr-v3-full .section-head{display:flex;flex-wrap:wrap;align-items:flex-start;gap:12px;justify-content:space-between}
+#view.mdkr-v3-full #sortFilters{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#view.mdkr-v3-full #sortFilters .pill{flex:0 0 auto;white-space:nowrap}
+#view.mdkr-v3-full .ranks{width:100%;border-collapse:collapse;table-layout:auto}
+#view.mdkr-v3-full .ranks th,#view.mdkr-v3-full .ranks td{vertical-align:middle;line-height:1.45;padding:11px 10px}
+#view.mdkr-v3-full .ranks th{white-space:nowrap}
+/* Narrow profile was caused by #view still being a 2-column home grid. */
+#view.mdkr-v3-profile>.profile-head{width:100%;display:grid;grid-template-columns:150px minmax(0,1fr);gap:20px;align-items:start;min-width:0}
+#view.mdkr-v3-profile>.profile-head>.avatar-wrap{width:150px;max-width:100%;display:flex;flex-direction:column;align-items:center;gap:9px}
+#view.mdkr-v3-profile>.profile-head .profile-grid{width:100%;min-width:0;max-width:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:11px;flex:none}
+#view.mdkr-v3-profile>.profile-head .statbox{width:100%;min-width:0;min-height:79px;padding:13px}
+#view.mdkr-v3-profile>.profile-head .statbox strong{font-size:21px;line-height:1.25;overflow-wrap:anywhere}
+#view.mdkr-v3-profile>.mdkr-tier-panel{width:100%;max-width:none;margin:18px 0}
+#view.mdkr-v3-profile>.panel{width:100%;max-width:none;min-width:0}
+#view.mdkr-v3-profile .mdkr-record-count{min-width:0}
+#view.mdkr-v3-profile .mdkr-record-count button{min-width:0;max-width:100%}
+#view.mdkr-v3-profile #mdkr-avatar-rank{width:145px;max-width:100%;margin-top:4px}
+.mdkr-v3-precision{display:block;max-width:max-content;margin-top:4px;padding:3px 7px;border-radius:5px;background:#263a4d;color:#c2ebf5;font-size:11px;line-height:1.4;font-weight:700;white-space:nowrap}
+.mdkr-v3-precision-helper{font-size:10px;line-height:1.45;color:#a8b2c3;margin-top:7px}
+.mdkr-v3-note-info{display:block;color:#aeb7ca;font-size:11px;margin-top:9px}
+@media(max-width:720px){
+ #view.mdkr-v3-profile>.profile-head{grid-template-columns:1fr;gap:14px}
+ #view.mdkr-v3-profile>.profile-head>.avatar-wrap{width:100%;flex-direction:row;flex-wrap:wrap;justify-content:flex-start;text-align:left}
+ #view.mdkr-v3-profile>.profile-head .profile-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #view.mdkr-v3-full .ranks{min-width:580px}
+}
+@media(max-width:430px){#view.mdkr-v3-profile>.profile-head .profile-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#view.mdkr-v3-profile>.profile-head .statbox{padding:10px}}
